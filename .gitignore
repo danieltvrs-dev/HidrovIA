@@ -221,3 +221,57 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ===================================================================
+# HidrovIA — project-specific rules
+# ===================================================================
+
+# Secrets and environment files (keep only the documented example)
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+secrets/
+
+# The Python template ignores any "lib/" folder; the frontend uses src/lib/
+!frontend/src/lib/
+
+# Node / frontend
+node_modules/
+.pnpm-store/
+frontend/dist/
+*.tsbuildinfo
+.vite/
+coverage/
+playwright-report/
+test-results/
+npm-debug.log*
+pnpm-debug.log*
+
+# Simulator output and local data (synthetic data is generated, not versioned)
+simulator/output/
+/data/
+*.parquet
+!**/tests/fixtures/**/*.parquet
+
+# ML artifacts (models are published to object storage, not Git)
+ml/artifacts/
+mlruns/
+
+# Local Docker volumes
+.docker-data/
+minio-data/
+pgdata/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+
+# Local AI assistant settings
+.claude/settings.local.json
