@@ -6,9 +6,9 @@
 
 ---
 
-> **Situação atual:** projeto em **Fase 0 — Fundação**. A documentação de produto e arquitetura está
-> disponível para revisão. **Ainda não há código implementado**; as funcionalidades descritas abaixo são
-> o escopo planejado, não recursos prontos.
+> **Situação atual:** Fase 0 (fundação documental) encerrada; **Fase 1 em andamento**, começando pela
+> fundação do repositório (E1). **Ainda não há funcionalidades implementadas**; as funcionalidades descritas
+> abaixo são o escopo planejado, não recursos prontos.
 
 ## Visão geral
 
@@ -66,9 +66,10 @@ Detalhes em [docs/05-arquitetura-c4.md](docs/05-arquitetura-c4.md) e [docs/adr/]
 
 ## Instalação e execução
 
-Ainda não disponível: o ambiente de desenvolvimento (Docker Compose, backend e frontend) será criado na
-**Fase 1** do [roadmap](docs/09-roadmap-tecnico.md). Esta seção será atualizada com as instruções
-quando o ambiente estiver implementado e validado.
+Por enquanto, só o ambiente de **ferramentas de desenvolvimento** do backend (Python 3.13, uv, Ruff, mypy,
+pytest) pode ser reproduzido: veja [docs/runbooks/ambiente-local.md](docs/runbooks/ambiente-local.md).
+Banco de dados, API, worker e Docker Compose entram nas próximas entregas da
+[Fase 1](docs/12-plano-fase-1.md); esta seção será atualizada quando estiverem implementados e validados.
 
 ## Estrutura do projeto
 
@@ -76,8 +77,15 @@ Estrutura atual:
 
 ```text
 HidrovIA/
-├── docs/            # Documentação de produto, arquitetura e decisões (ADRs)
+├── .github/            # Configuração do Dependabot
+├── backend/            # Projeto Python (por enquanto, só ferramentas de desenvolvimento e uv.lock)
+├── docs/               # Documentação de produto, arquitetura, decisões (ADRs) e runbooks
+├── .editorconfig
+├── .env.example        # Modelo de variáveis de ambiente, sem segredos
+├── .gitattributes
 ├── .gitignore
+├── .python-version
+├── Makefile            # Atalhos de desenvolvimento
 └── README.md
 ```
 
@@ -101,8 +109,8 @@ descrita em [docs/07-estrutura-repositorio.md](docs/07-estrutura-repositorio.md)
 
 | Fase | Descrição | Situação |
 |------|-----------|----------|
-| F0 | Fundação: documentação, arquitetura e decisões | Em revisão |
-| F1 | Esqueleto do repositório e plataforma | Não iniciada |
+| F0 | Fundação: documentação, arquitetura e decisões | Concluída |
+| F1 | Esqueleto do repositório e plataforma | Em andamento (E1 — fundação do repositório) |
 | F2–F8 | Cadastro, ingestão, frontend, detecção, incidentes, automação, MVP | Não iniciadas |
 
 ## Aviso sobre dados sintéticos
