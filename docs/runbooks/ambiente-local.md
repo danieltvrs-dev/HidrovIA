@@ -9,9 +9,9 @@
 | Ferramenta | Versão | Observação |
 |------------|--------|------------|
 | Git | 2.40 ou superior | — |
-| uv | 0.14.x | Gerencia o Python e as dependências; ver instalação abaixo |
+| uv | **0.14.0** (exata) | Gerencia o Python e as dependências; outra versão é recusada pelo projeto (`required-version`) |
 | Python | 3.13 | Não precisa ser instalado à parte: o `uv` instala a versão do `.python-version` |
-| GNU make | 4.x | **Opcional.** Cada alvo do `Makefile` tem o comando equivalente abaixo |
+| GNU make | 4.x | **Opcional.** Cada alvo do `Makefile` tem o comando equivalente abaixo. No Windows: `winget install --id ezwinports.make -e` |
 | Docker | — | Necessário a partir da E2 |
 
 As versões e suas justificativas estão em [versoes.md](versoes.md).
@@ -35,7 +35,7 @@ git reset --hard
 
 ## 2. Instalar o uv
 
-Use a versão fixada (0.14.x). Opções:
+Use a versão fixada, **0.14.0**. Opções:
 
 | Sistema | Comando |
 |---------|---------|
@@ -46,13 +46,14 @@ Use a versão fixada (0.14.x). Opções:
 Confira:
 
 ```bash
-uv --version   # uv 0.14.x
+uv --version   # uv 0.14.0
 ```
 
 ## 3. Instalar o Python e as dependências
 
 ```bash
 uv python install                       # instala o Python do .python-version (3.13)
+uv lock --check --directory backend     # falha se o uv.lock estiver desatualizado
 uv sync --locked --directory backend    # cria backend/.venv exatamente como no uv.lock
 ```
 
@@ -111,3 +112,16 @@ O `.env` nunca é versionado. Na E1 ainda não há variáveis; cada entrega acre
 
 O Dependabot abre PRs semanais de atualização para as dependências do backend (`.github/dependabot.yml`);
 eles seguem a mesma revisão.
+
+## 8. Validações registradas
+
+| Data | Validação | Ambiente | Resultado |
+|------|-----------|----------|-----------|
+| 2026-12-18 | Alvos `help`, `sync`, `lock-check`, `lint`, `typecheck`, `test` e `check` executados com **GNU Make 4.4.1** | Windows 11, PowerShell | Todos com código de saída 0; `up` termina com erro, como esperado até a E2 |
+| 2026-12-18 | Reprodução **isolada**: cópia dos arquivos versionados, sem `.venv`, com cache do uv vazio e Python 3.13.18 baixado pelo `uv python install`; `uv lock --check`, `uv sync --locked` (19 pacotes) e `make check` | Mesmo computador (Windows 11), pastas temporárias | Sucesso; 4 testes passaram |
+| 2026-12-18 | Teste negativo: `pyproject.toml` alterado sem regenerar o lock | Mesma cópia isolada, Git Bash | `make lock-check`, `make sync` e `make test` falharam, como esperado |
+
+> **Isolado não é o mesmo que máquina limpa.** A reprodução isolada não reaproveitou ambiente virtual,
+> cache nem o Python do sistema, mas rodou no mesmo computador, com Git, uv e make já instalados. A
+> reprodução em máquina física (ou virtual) completamente limpa, seguindo apenas este guia, continua
+> pendente (critério M1 do plano da Fase 1).
