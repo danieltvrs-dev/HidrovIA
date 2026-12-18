@@ -3,9 +3,9 @@
 | Campo | Valor |
 |-------|-------|
 | Produto | HidrovIA — by TAVS Systems |
-| Versão do documento | 1.1 (rascunho para revisão) |
+| Versão do documento | 1.2 (rascunho para revisão) |
 | Data | 2026-12-18 |
-| Status | Proposto — v1.1 incorpora as decisões Q1–Q7 |
+| Status | Proposto — v1.1 incorpora Q1–Q7; v1.2 incorpora A1–A5 e a auditoria da Fase 0 |
 
 ## 1. Contexto
 
@@ -51,7 +51,7 @@ versão demonstrável e **como mediremos** se funciona. Requisitos detalhados es
 ### J1 — Monitoramento e triagem (Operadora do CCO)
 
 1. Abre o painel operacional; vê o mapa da rede com setores coloridos por nível de risco.
-2. Recebe um alerta: *"Suspeita de vazamento — Setor 17 — vazão mínima noturna +38% vs. referência"*.
+2. Recebe um alerta: *"Suspeita de vazamento — Setor 07 — vazão mínima noturna +38% vs. referência"*.
 3. Abre a suspeita: vê gráfico do sinal, janela de referência, modelo/versão e sensores envolvidos.
 4. Verifica a qualidade dos dados (sensor saudável? leituras ausentes?).
 5. Decide: **descartar** (com motivo), **manter em observação** ou **abrir incidente**.
@@ -160,27 +160,46 @@ anômalos conhecidos, para desenvolver e **avaliar** o produto sem dados reais.
 | Inspiração | Geografia urbana e rural do interior de Sergipe, Brasil |
 | Composição | Núcleo urbano com bairros fictícios, distritos e áreas rurais com abastecimento mais disperso |
 | Coordenadas e infraestrutura | Inteiramente sintéticas: setores, bairros, reservatórios, tubulações e consumidores gerados pelo simulador |
-| Mapa-base | Cartográfico público, quando aplicável, respeitando termos de uso e atribuição |
+| Mapa-base | Cartográfico público, quando aplicável, respeitando termos de uso e atribuição — somente para contexto regional (ver §7.1.2) |
 | Restrição | Nenhuma rede real de abastecimento é reproduzida |
 | Identificação | Toda a interface marca os dados operacionais como simulados |
 
-Questões ainda abertas: escala do cenário em relação à população (A1) e posicionamento das coordenadas
-sobre o mapa-base (A2) — ver [10-riscos-dependencias.md §4](10-riscos-dependencias.md#4-questões-em-aberto).
+### 7.1.2 Representação geográfica *(decisão A2, 2026-12-18)*
 
-### 7.2 Parâmetros (configuráveis; perfil `full`)
+Objetivo: impedir qualquer associação entre a rede fictícia e ruas ou infraestrutura de municípios reais.
 
-> **Atenção (questão A1):** os parâmetros do perfil `full` vêm do prompt original do projeto e correspondem
-> a uma cidade de ~300 mil habitantes, maior que o Vale das Águas (~60 mil habitantes, ~18–22 mil ligações).
-> Eles permanecem válidos como parâmetros de simulação até a decisão sobre a escala do cenário.
+| Nível de zoom | O que aparece | Mapa-base |
+|---------------|---------------|-----------|
+| **Regional** (estado de Sergipe e entorno) | Localização aproximada do Vale das Águas como área sintética | Mapa-base cartográfico público, com atribuição |
+| **Operacional** (município, setores, ativos) | Somente camadas sintéticas do HidrovIA: limites de setores, bairros fictícios, tubulações, reservatórios, sensores, hidrômetros, ocorrências | **Neutro**: fundo sem ruas, edificações ou nomes de lugares reais |
 
-| Parâmetro | Perfil `full` (demo) | Perfil `small` (dev/CI) |
-|-----------|---------------------|-------------------------|
-| Hidrômetros | 100.000 | 5.000 |
-| Setores | 50 | 5 |
-| Sensores IoT | 500 | 50 |
-| Reservatórios | 20 | 3 |
-| Trechos de tubulação | 300 | 40 |
-| Histórico | 12 meses | 2 meses |
+Regras:
+
+- A área sintética é posicionada em região sem núcleo urbano real; o limite (*bounding box*) é definido e
+  verificado na F2, com registro do critério usado.
+- A troca entre mapa-base regional e fundo neutro é feita por faixa de zoom no estilo do mapa (F4).
+- Nomes de bairros, ruas fictícias e reservatórios são gerados pelo simulador e não reutilizam nomes de locais reais de Sergipe.
+
+### 7.2 Cenários de simulação *(decisão A1, 2026-12-18)*
+
+| Parâmetro | `small` (dev/CI) | **`vale-das-aguas` (principal)** | `stress` (carga) |
+|-----------|------------------|----------------------------------|------------------|
+| Finalidade | Testes rápidos e CI | Demonstração e avaliação dos modelos | Testes de carga e desempenho |
+| Hidrômetros | 2.000 | **~20.000** | até 100.000 |
+| Setores | 3 | **12** | 50 |
+| Reservatórios | 1 | **5** | 20 |
+| Sensores IoT | 30 | **~120** | 500 |
+| Trechos de tubulação | 30 | **~120** | 300 |
+| Histórico | 2 meses | 12 meses | 12 meses |
+
+- O cenário principal representa o Vale das Águas (~60 mil habitantes ≈ 20 mil ligações).
+- Sensores e trechos do cenário principal seguem o **dimensionamento alternativo** aprovado (decisão P1,
+  2026-12-18): ~10 sensores e ~10 trechos por setor — no mínimo 1 sensor de vazão na entrada de cada setor,
+  pontos de pressão distribuídos e sensores de nível nos 5 reservatórios. Esse detalhamento permite localizar
+  suspeitas dentro do setor, o que o dimensionamento proporcional (~100 sensores, ~60 trechos) não permitiria.
+- O cenário `small` usa a mesma densidade por setor (3 setores ⇒ ~30 sensores e ~30 trechos).
+- O cenário `stress` mantém os parâmetros do prompt original e é identificado como **ampliado**: não representa o Vale das Águas.
+- O cenário `small` é um recorte reduzido do Vale das Águas.
 
 Esses valores são parâmetros de simulação, não limites do sistema.
 
@@ -191,14 +210,15 @@ Esses valores são parâmetros de simulação, não limites do sistema.
 - **Vazão de entrada de setor** = consumo agregado + perdas reais de fundo + eventos + ruído.
 - **Pressão**, com relação inversa à demanda; **nível de reservatórios** com ciclos de enchimento/esvaziamento.
 - **Eventos anômalos injetados:** vazamentos progressivos, rupturas, falhas de sensor (travamento, deriva, ruído, ausência), submedição de hidrômetros, leituras ausentes e duplicadas.
-- **Ordens de serviço históricas**, com custos e tempos de atendimento.
+- **Ordens de serviço históricas**, com custos e tempos de atendimento — entregues pelo contrato de importação de histórico de ocorrências ([08 §3.5](08-contratos-integracao-eventos.md#35-post-apiv1incidentsimports--histórico-de-ocorrências-planejado-f6)), disponível a partir da F6.
 
 ### 7.4 Requisitos do simulador
 
 - **Reprodutível:** mesma semente + mesma configuração ⇒ mesmos dados (bit a bit).
 - **Configurável:** arquivo de cenário (YAML) define tamanho, período, taxas de eventos e perfis.
 - **Saídas separadas:** (a) dados operacionais, entregues ao produto pelos **mesmos contratos de ingestão** que uma fonte real usaria; (b) *ground truth* de eventos, gravado à parte.
-- **Dois modos:** *backfill* histórico (arquivos em lote) e *live* (envio contínuo via API, em tempo acelerado ou real).
+- **Dois modos:** *backfill* histórico (arquivos em lote, com geração acelerada de períodos **passados**) e *live* (envio contínuo via API em tempo real, com `ts` sempre ≤ horário atual, respeitando o contrato de ingestão).
+- **Preparação do ambiente:** a organização demo, o usuário administrador e a chave de API do simulador são criados por um comando administrativo exclusivo de desenvolvimento (F1). Dados operacionais **nunca** usam esse caminho.
 - **Identificação:** todos os registros carregam `source = simulator` e a organização demo é marcada como simulada.
 - **Cenários adversos** (risco R14): intermitência de abastecimento, sazonalidade forte, eventos sobrepostos, sensores degradados e cadastro inconsistente, para avaliar a generalização dos modelos.
 
@@ -213,7 +233,7 @@ observabilidade, idempotência e documentação de APIs. Detalhes em [03-requisi
 ## 9. Premissas
 
 - Desenvolvimento inicial por equipe reduzida; a arquitetura privilegia simplicidade operacional.
-- Ambiente de demonstração roda em uma única máquina com Docker Compose (perfil `small`); o perfil `full` requer máquina com mais recursos (estimativa na Fase 2).
+- O desenvolvimento usa o cenário `small`; o cenário principal `vale-das-aguas` (~28 milhões de leituras/ano) deve rodar em uma máquina de desenvolvimento comum com Docker Compose; o cenário `stress` pode exigir mais recursos (medido na F3).
 - Leituras chegam com atraso e fora de ordem; o sistema deve tolerar isso.
 
 ## 10. Decisões e questões em aberto

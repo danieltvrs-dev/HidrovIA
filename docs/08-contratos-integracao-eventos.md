@@ -44,7 +44,7 @@ Content-Type: application/json
   "readings": [
     {
       "device_type": "sensor",
-      "device_code": "SNS-017-FLOW-IN-01",
+      "device_code": "SNS-007-FLOW-IN-01",
       "measurement": "flow",
       "ts": "2026-03-04T03:15:00Z",
       "value": 42.7,
@@ -68,7 +68,7 @@ Content-Type: application/json
 | `device_type` | enum | `sensor`, `meter` |
 | `device_code` | string (1–64) | Deve existir no cadastro da organização (validado no processamento) |
 | `measurement` | enum | `flow`, `pressure`, `level`, `cumulative_volume` |
-| `ts` | datetime com fuso | Não pode estar mais de 5 min no futuro (tolerância configurável) |
+| `ts` | datetime com fuso | Não pode estar mais de 5 min no futuro (tolerância configurável). O modo *live* do simulador respeita esta regra; períodos acelerados são enviados apenas como *backfill* do passado |
 | `value` | número finito | `NaN`/`Infinity` rejeitados |
 | `unit` | enum | `L/s`, `m3/h`, `mca`, `kPa`, `bar`, `m`, `m3`, `L` (compatível com `measurement`) |
 
@@ -135,11 +135,11 @@ Operação *upsert* por `code`. Exemplo de *feature* de sensor:
   "type": "Feature",
   "geometry": { "type": "Point", "coordinates": [-37.5000, -10.7000] },
   "properties": {
-    "code": "SNS-017-FLOW-IN-01",
+    "code": "SNS-007-FLOW-IN-01",
     "kind": "flow",
     "role": "sector_inlet",
-    "sector_code": "SET-017",
-    "pipe_segment_code": "TRC-1742",
+    "sector_code": "SET-007",
+    "pipe_segment_code": "TRC-042",
     "unit": "L/s",
     "valid_min": 0,
     "valid_max": 250
@@ -147,9 +147,16 @@ Operação *upsert* por `code`. Exemplo de *feature* de sensor:
 }
 ```
 
-> As coordenadas acima são **ilustrativas** e apenas indicam a região do interior de Sergipe que inspira o
-> Vale das Águas. As coordenadas reais do cenário serão sintéticas e dependem da questão
-> [A2](10-riscos-dependencias.md#4-questões-em-aberto).
+> As coordenadas acima são **ilustrativas**. As coordenadas do cenário são inteiramente sintéticas, geradas
+> dentro de uma área definida na F2 sem núcleo urbano real, conforme a decisão A2
+> ([PRD §7.1.2](02-prd-v1.md#712-representação-geográfica-decisão-a2-2026-12-18)).
+
+### 3.5 `POST /api/v1/incidents/imports` — histórico de ocorrências *(planejado, F6)*
+
+Importação em lote de incidentes e ordens de serviço **históricos** (com custos, tempos e resultado de
+verificação), usada pelo simulador para carregar os 12 meses de histórico do cenário. Mesmas regras de
+autenticação, idempotência e falha parcial dos demais contratos. O esquema detalhado será definido na F6,
+junto com o módulo de incidentes.
 
 ## 4. Eventos de domínio
 
@@ -189,7 +196,7 @@ não altere os contratos.
 | `hidrovia.detection.anomaly.detected` | detection | detection (agrupamento) | Anomalia individual |
 | `hidrovia.detection.suspicion.raised` | detection | automation, incidents | Nova suspeita |
 | `hidrovia.detection.suspicion.updated` | detection | automation | Confiança/estimativa mudou de forma relevante |
-| `hidrovia.detection.suspicion.dismissed` | incidents | detection, analytics | Triagem descartou (rótulo negativo fraco) |
+| `hidrovia.detection.suspicion.dismissed` | detection (acionado pela triagem em incidents, via interface pública) | analytics, prediction | Triagem descartou (rótulo negativo fraco) |
 | `hidrovia.incidents.incident.created` | incidents | automation, analytics | Incidente aberto |
 | `hidrovia.incidents.incident.status_changed` | incidents | automation, analytics | Transição de estado |
 | `hidrovia.incidents.work_order.created` | incidents | automation | OS criada |
@@ -205,7 +212,7 @@ não altere os contratos.
 {
   "suspicion_id": "0193f6e3-0a40-7aa1-b2c3-1f2e3d4c5b6a",
   "suspected_type": "leak",
-  "entity": { "type": "sector", "id": "0193f100-...", "code": "SET-017" },
+  "entity": { "type": "sector", "id": "0193f100-...", "code": "SET-007" },
   "confidence": 0.82,
   "estimated_loss_lps": 3.9,
   "evidence": [
@@ -231,7 +238,7 @@ não altere os contratos.
   "incident_id": "0193f6f0-...",
   "type": "leak_survey",
   "outcome": "leak_confirmed",
-  "confirmed_asset": { "type": "pipe_segment", "code": "TRC-1742" },
+  "confirmed_asset": { "type": "pipe_segment", "code": "TRC-042" },
   "estimated_volume_lost_m3": 1240.0,
   "cost_brl": 3850.00,
   "completed_at": "2026-03-11T16:40:00Z"

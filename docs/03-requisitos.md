@@ -75,7 +75,8 @@ Prioridade (MoSCoW): **M** = Must (MVP), **S** = Should (MVP se houver capacidad
 |----|-----------|------|
 | RF-GEO-01 | Exibir mapa com camadas: setores, tubulações, reservatórios, sensores, hidrômetros, suspeitas, incidentes | M |
 | RF-GEO-02 | Colorir setores por indicador selecionado (risco, perdas, suspeitas abertas) | M |
-| RF-GEO-03 | Servir camadas grandes (100 mil hidrômetros) de forma performática (*vector tiles* ou agregação) | M |
+| RF-GEO-03 | Servir camadas grandes (até 100 mil hidrômetros no cenário `stress`) de forma performática (*vector tiles* ou agregação) | M |
+| RF-GEO-06 | Fundo neutro (sem ruas ou locais reais) no zoom operacional; mapa-base público apenas no zoom regional (decisão A2) | M |
 | RF-GEO-04 | Consultas espaciais: ativos em raio, ativos de um setor, trechos próximos a uma suspeita | M |
 | RF-GEO-05 | Mapa de calor de ocorrências históricas | S |
 
@@ -146,6 +147,50 @@ Prioridade (MoSCoW): **M** = Must (MVP), **S** = Should (MVP se houver capacidad
 
 Permissões são verificadas no backend por **permissão**, não por nome de papel, para permitir papéis customizados no futuro.
 
+### Critérios de aceite dos requisitos *Must*
+
+Cada critério é verificável por teste automatizado ou por roteiro de demonstração. Requisitos *Should* e
+*Could* recebem critérios quando entrarem no planejamento de uma fase.
+
+| ID | Cobre | Critério de aceite |
+|----|-------|--------------------|
+| CA-INF-1 | RF-INF-01 a 05 | Para cada tipo de ativo: criar, consultar, atualizar e desativar via API; geometria inválida (tipo errado, auto-interseção, fora do SRID) é rejeitada com erro 422 identificando o campo |
+| CA-INF-2 | RF-INF-06 | Importar GeoJSON do cenário `small` sem erros; um arquivo com N linhas inválidas gera relatório com exatamente N erros, número da linha e motivo, e as linhas válidas são gravadas (*upsert* por `code`) |
+| CA-INF-3 | RF-INF-08 | Um setor sem sensor `sector_inlet` aparece como "sem macromedição" e é excluído do balanço hídrico com aviso |
+| CA-ING-1 | RF-ING-01, 05 | Lote válido retorna 202 com `batch_id`; lote fora do esquema retorna 422 sem gravar nada; registros individualmente inválidos aparecem em `errors` com `record_index` |
+| CA-ING-2 | RF-ING-02 | Arquivo CSV e Parquet do cenário `small` processados de forma assíncrona até `processed`; status consultável durante o processamento |
+| CA-ING-3 | RF-ING-03 | Reenviar o mesmo lote com a mesma `Idempotency-Key` não duplica leituras (contagem igual no banco); mesma chave com corpo diferente retorna 409 |
+| CA-ING-4 | RF-ING-04, 06 | Leituras com `ts` anterior às já gravadas são aceitas e aparecem nos agregados após o reprocessamento da janela |
+| CA-PRC-1 | RF-PRC-01, 02 | Leitura de dispositivo inexistente é rejeitada; valor em kPa/bar/m³/h é armazenado na unidade canônica com erro de conversão < 1e-9 relativo |
+| CA-PRC-2 | RF-PRC-03, 05 | Duplicatas injetadas pelo simulador geram `duplicate_count` correto; toda leitura gravada tem flag de qualidade |
+| CA-PRC-3 | RF-PRC-04, 06 | ≥ 95% das lacunas, travamentos e valores fora de faixa injetados no cenário `small` geram `data_quality_issue` do tipo correto |
+| CA-PRC-4 | RF-PRC-07 | Agregados horário e diário por setor conferem com a soma das leituras brutas (diferença < 0,1%) |
+| CA-DET-1 | RF-DET-01, 02, 03 | No cenário de avaliação, relatório reproduzível mostra recall, precisão e tempo até detecção por tipo de evento; metas iniciais do [PRD §3](02-prd-v1.md#3-métricas-de-sucesso-avaliadas-sobre-dados-simulados) registradas como atingidas ou não |
+| CA-DET-2 | RF-DET-05 | Toda suspeita expõe evidências, janela, valor esperado e observado, modelo, versão e confiança na API |
+| CA-DET-3 | RF-DET-06 | Nenhuma falha de sensor injetada gera suspeita de vazamento com confiança "alta"; as que geram ficam marcadas com o problema de qualidade |
+| CA-DET-4 | RF-DET-07 | Um vazamento contínuo de 10 dias produz uma única suspeita ativa, atualizada, e não uma por dia |
+| CA-DET-5 | RF-DET-10 | Métricas por versão gravadas em `platform.model_version.metrics`; o backend não possui tabela nem endpoint de ground truth (teste de arquitetura) |
+| CA-PRD-1 | RF-PRD-02 | Score de risco calculado para todos os trechos e setores, com fatores e pesos visíveis; mudar um fator altera o score de forma documentada |
+| CA-GEO-1 | RF-GEO-01, 02 | Todas as camadas listadas são exibidas e alternáveis; colorir setores por risco, perdas ou suspeitas reflete os dados da API |
+| CA-GEO-2 | RF-GEO-03 | Atende RNF-13 no cenário `stress` |
+| CA-GEO-3 | RF-GEO-04 | Consultas "ativos em raio", "ativos do setor" e "trechos próximos à suspeita" retornam o resultado esperado em base de teste com geometrias conhecidas |
+| CA-GEO-4 | RF-GEO-06 | No zoom operacional, nenhuma camada do mapa-base com ruas ou nomes reais é carregada (verificado pelas requisições de tiles) |
+| CA-INC-1 | RF-INC-01 | Descartar sem motivo retorna 422; cada ação de triagem gera registro de auditoria |
+| CA-INC-2 | RF-INC-02, 03 | Transição de estado inválida retorna 409; toda transição válida aparece na linha do tempo e na auditoria |
+| CA-INC-3 | RF-INC-04 | Prioridade calculada exibe os fatores; ajuste manual exige justificativa e fica auditado |
+| CA-INC-4 | RF-INC-05, 06, 07, 08 | Jornada J2 do PRD executada de ponta a ponta; o resultado de verificação gera evento `work_order.completed` com o rótulo |
+| CA-AUT-1 | RF-AUT-01, 02 | Regra "suspeita com confiança alta no setor X" gera notificação in-app para os usuários configurados em até 60 s |
+| CA-AUT-2 | RF-AUT-06 | Eventos repetidos dentro da janela de silêncio geram uma única notificação |
+| CA-AUT-3 | RF-AUT-07 | Não existe ação de automação que crie OS fora do estado `draft` (teste de esquema das ações) |
+| CA-ANL-1 | RF-ANL-01, 02 | Balanço hídrico e IPD por setor no cenário de avaliação ficam a ± 5% dos parâmetros de perdas do simulador |
+| CA-ANL-2 | RF-ANL-03, 04 | KPIs operacionais e de qualidade de dados conferem com consultas de referência nos testes de integração |
+| CA-ANL-3 | RF-ANL-06 | Exportação CSV respeita filtros da tela e o isolamento por organização |
+| CA-ADM-1 | RF-ADM-01 | Login, renovação e logout funcionam; *refresh token* reutilizado após rotação é rejeitado e revoga a sessão |
+| CA-ADM-2 | RF-ADM-02 | Para cada papel da matriz RBAC, teste automatizado confirma permitido/negado em cada grupo de endpoints |
+| CA-ADM-3 | RF-ADM-03 | Teste com duas organizações: nenhum endpoint de listagem ou detalhe retorna dados da outra; consulta SQL direta com o papel da aplicação respeita RLS |
+| CA-ADM-4 | RF-ADM-04, 05 | Usuário desativado não autentica; chave de API revogada ou expirada retorna 401; a chave só é exibida uma vez |
+| CA-ADM-5 | RF-ADM-06 | Ações sensíveis listadas geram registro de auditoria com ator, ação, entidade e `request_id`; o papel da aplicação não consegue alterar nem apagar registros de auditoria |
+
 ## 2. Requisitos não funcionais
 
 ### Segurança
@@ -161,14 +206,16 @@ Permissões são verificadas no backend por **permissão**, não por nome de pap
 | RNF-07 | Auditoria imutável para a aplicação (somente inserção) |
 | RNF-08 | Dependências verificadas no CI (vulnerabilidades conhecidas) |
 
-### Desempenho e escala (referência: perfil `full` do simulador)
+### Desempenho e escala
+
+Referência: cenário principal `vale-das-aguas`, salvo indicação de `stress` ([PRD §7.2](02-prd-v1.md#72-cenários-de-simulação-decisão-a1-2026-12-18)).
 
 | ID | Requisito |
 |----|-----------|
 | RNF-10 | Ingestão sustentada de ≥ 2.000 leituras/s em lote em uma única instância de worker |
 | RNF-11 | Latência p95 da ingestão contínua até a leitura estar consultável: < 60 s |
 | RNF-12 | APIs de consulta de painel: p95 < 500 ms para períodos de até 30 dias por setor |
-| RNF-13 | Mapa com 100 mil hidrômetros renderizado de forma fluida (via *vector tiles*/agrupamento) |
+| RNF-13 | Mapa com 100 mil hidrômetros (cenário `stress`) navegável sem travamentos perceptíveis: tile servido em p95 < 300 ms com cache frio e interação a ≥ 30 quadros/s em máquina de referência definida na F4 |
 | RNF-14 | Armazenamento de séries temporais com compressão e política de retenção configurável |
 
 ### Confiabilidade e dados

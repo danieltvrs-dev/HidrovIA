@@ -23,7 +23,7 @@ Se um item não contribui para esse ciclo, ele não está no MVP.
 | M7 Incidents | Triagem de suspeitas, incidentes, OS, máquina de estados, prioridade, resultado de verificação, linha do tempo |
 | M8 Automation | Regras de alerta simples, notificações in-app, supressão de repetidos |
 | M9 Analytics | Balanço hídrico simplificado, KPIs de perdas e operacionais, painel de qualidade de dados, exportação CSV |
-| Simulador | Perfis `small` e `full`, modos *backfill* e *live*, ground truth separado |
+| Simulador | Cenários `small`, `vale-das-aguas` (principal) e `stress`; modos *backfill* e *live*; ground truth separado; histórico de ocorrências (F6) |
 | Plataforma | Docker Compose, CI no GitHub Actions, OpenAPI, logs estruturados, health checks |
 
 ### "Should" que entram se houver capacidade (ordem de preferência)
@@ -52,22 +52,23 @@ Se um item não contribui para esse ciclo, ele não está no MVP.
 
 ## 4. Critérios de aceite do MVP
 
-1. `docker compose up` sobe todo o ambiente; um comando gera e carrega o cenário `small`.
-2. Os dados do simulador entram **exclusivamente pelos contratos de ingestão** (sem atalhos no banco).
+1. `docker compose up` sobe todo o ambiente; um comando gera e carrega o cenário `small`, e outro carrega o cenário principal `vale-das-aguas`.
+2. Os dados operacionais do simulador entram **exclusivamente pelos contratos públicos** (ingestão, importação de cadastro e de histórico), sem atalhos no banco. Apenas a criação da organização demo, do administrador e da chave de API usa o comando administrativo de desenvolvimento.
 3. Leituras inválidas, duplicadas e lacunas aparecem no painel de qualidade de dados.
 4. Para o cenário de avaliação padrão, um relatório de avaliação mostra recall, precisão e tempo até detecção por tipo de evento, por versão de detector.
 5. Uma falha de sensor injetada **não** gera suspeita de vazamento com confiança alta (ou é rebaixada e sinalizada).
 6. Uma operadora consegue: ver suspeita no mapa → abrir evidências → promover a incidente → supervisor cria OS → registra resultado → incidente fechado, com auditoria de cada passo.
 7. Um usuário de uma organização não consegue acessar dados de outra (teste automatizado, inclusive com consultas diretas ao banco sob RLS).
-8. KPIs de balanço hídrico por setor ficam dentro da tolerância definida em relação aos parâmetros do simulador.
+8. KPIs de balanço hídrico por setor ficam a ± 5% dos parâmetros de perdas do simulador (CA-ANL-1).
+11. Todos os critérios de aceite *Must* de [03-requisitos.md](03-requisitos.md#critérios-de-aceite-dos-requisitos-must) atendidos.
 9. CI verde: lint, tipos, testes unitários e de integração, build do frontend.
 10. Documentação (`/docs`, OpenAPI, cartões de modelo) atualizada.
 
 ## 5. Cenário de demonstração (roteiro)
 
 1. Login como Operadora (organização demo do Vale das Águas — **dados simulados**).
-2. Mapa: Setor 17 destacado em laranja (risco elevado).
+2. Mapa do Vale das Águas (fundo neutro, sem ruas reais): Setor 07 destacado com severidade "alta" (cor e ícone).
 3. Suspeita: "VMN +38% nos últimos 5 dias" — gráfico com referência e banda de confiança.
 4. Ao lado, Setor 9 com alerta **rebaixado**: sensor de vazão travado — falha de sensor, não vazamento.
-5. Promove Setor 17 a incidente; supervisor cria OS de pesquisa de vazamento.
-6. Resultado registrado: "vazamento confirmado em trecho T-1742". Indicadores e relatório de avaliação atualizados.
+5. Promove Setor 07 a incidente; supervisor cria OS de pesquisa de vazamento.
+6. Resultado registrado: "vazamento confirmado em trecho TRC-042". Indicadores e relatório de avaliação atualizados.

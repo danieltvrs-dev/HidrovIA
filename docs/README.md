@@ -5,9 +5,11 @@
 
 Esta pasta contém a documentação da **Fase 0 (Fundação)**. Nenhum código foi escrito nesta fase.
 
-**Situação da revisão (2026-12-18):** as decisões Q1–Q7 do responsável pelo produto estão registradas em
+**Situação (2026-12-18):** decisões Q1–Q7, A1–A4 e P1 registradas em
 [10-riscos-dependencias.md §3](10-riscos-dependencias.md#3-decisões-do-responsável-pelo-produto-2026-12-18).
-ADR-0004 e ADR-0006 estão **aceitos com ressalvas**; os demais ADRs continuam **Propostos**, aguardando revisão.
+ADRs 0001, 0002, 0003, 0004, 0005, 0006 e 0010 aceitos (com ajustes ou ressalvas quando indicado); 0007, 0008,
+0009 e 0011 continuam **Propostos**. O checklist de encerramento da Fase 0 e liberação da Fase 1 está em
+[10-riscos-dependencias.md §5](10-riscos-dependencias.md#5-checklist-de-encerramento-da-fase-0-e-liberação-da-fase-1).
 
 ## Índice
 
@@ -24,6 +26,7 @@ ADR-0004 e ADR-0006 estão **aceitos com ressalvas**; os demais ADRs continuam *
 | 09 | [Roadmap técnico](09-roadmap-tecnico.md) | Fases de desenvolvimento e entregáveis |
 | 10 | [Riscos, dependências e decisões](10-riscos-dependencias.md) | Riscos, mitigação, decisões registradas, questões em aberto |
 | 11 | [Glossário](11-glossario.md) | Termos do domínio de saneamento e do produto |
+| 12 | [Plano da Fase 1](12-plano-fase-1.md) | Entregas, dependências e critérios de aceite da F1 (proposto) |
 | — | [ADRs](adr/README.md) | Registros de decisões arquiteturais |
 
 ## Convenções desta documentação

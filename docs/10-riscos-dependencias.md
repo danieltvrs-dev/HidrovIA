@@ -1,6 +1,7 @@
 # 10 — Riscos, Dependências e Decisões
 
-> Última revisão: 2026-12-18 — incorpora as decisões do responsável pelo produto sobre Q1–Q7.
+> Última revisão: 2026-12-18 — incorpora as decisões Q1–Q7, A1–A4 e P1, a aceitação dos ADRs 0001, 0002,
+> 0003, 0005 e 0010 e o checklist de liberação da Fase 1.
 
 ## 1. Riscos
 
@@ -72,13 +73,54 @@ flowchart LR
 | Q5 | Repositório | **Registrada.** Repositório **público** `HidrovIA` no GitHub, com README inicial e `.gitignore` do template Python. **Licença ainda não definida.** | [Estrutura do repositório](07-estrutura-repositorio.md#repositório-remoto), [Roadmap F1](09-roadmap-tecnico.md#f1--esqueleto-do-repositório-e-plataforma) |
 | Q6 | Hospedagem | **Aprovada.** Desenvolvimento local inicialmente; hospedagem demonstrativa avaliada após a conclusão do MVP. | [C4 §5](05-arquitetura-c4.md#5-ambientes), [Roadmap](09-roadmap-tecnico.md) |
 | Q7 | Unidades | **Aprovada.** L/s (vazão), mca (pressão) e m³ (volume), com padronização interna, identificação explícita da unidade em cada leitura e conversões controladas. | [Modelo de dados §1](06-modelo-de-dados.md#1-convenções), [Contratos](08-contratos-integracao-eventos.md), RNF-26 |
+| A1 | Escala do cenário | **Decidida.** Cenário principal `vale-das-aguas` com ~20 mil hidrômetros, 12 setores e 5 reservatórios; cenário `stress` com até 100 mil hidrômetros. | [PRD §7.2](02-prd-v1.md#72-cenários-de-simulação-decisão-a1-2026-12-18), [Modelo de dados §5](06-modelo-de-dados.md#5-estimativa-de-volume-12-meses) |
+| P1 | Dimensionamento de sensores e trechos | **Decidida — dimensionamento alternativo.** Cenário principal com ~120 sensores e ~120 trechos de tubulação (~10 de cada por setor), em vez do proporcional (~100 e ~60). | [PRD §7.2](02-prd-v1.md#72-cenários-de-simulação-decisão-a1-2026-12-18) |
+| A2 | Coordenadas e mapa | **Decidida.** Coordenadas e infraestrutura geográfica inteiramente sintéticas, sem associação com ruas, redes ou infraestrutura de municípios reais; fundo neutro no zoom operacional; mapa-base público apenas para contexto regional. | [PRD §7.1.2](02-prd-v1.md#712-representação-geográfica-decisão-a2-2026-12-18), RF-GEO-06 |
+| A3 | Licença | **Decidida.** Repositório sem licença definida por enquanto; todos os direitos reservados até decisão futura. | [Estrutura do repositório](07-estrutura-repositorio.md#repositório-remoto), [README](../README.md#licença) |
+| A4 | ADRs da fundação | **Decidida.** ADR-0001 aceito; ADR-0002, 0005 e 0010 aceitos com ajustes; ADR-0003 aceito com ressalvas (prova de conceito na F1). | [Índice de ADRs](adr/README.md) |
 
-## 4. Questões em aberto
+## 4. Pendências
 
-| # | Questão | Contexto | Recomendação |
-|---|---------|----------|--------------|
-| A1 | **Escala do cenário diante do Vale das Águas** | Um município de ~60 mil habitantes tem da ordem de **18–22 mil ligações** (≈ 3 habitantes por ligação). Os parâmetros originais (100 mil hidrômetros, 50 setores, 20 reservatórios) correspondem a uma cidade de ~300 mil habitantes. | Criar o cenário realista `vale-das-aguas` (~20 mil hidrômetros, ~12 setores, ~5 reservatórios, sensores e trechos proporcionais) e manter os 100 mil hidrômetros como cenário `stress`, usado apenas para testes de carga e identificado como ampliado. **Pendente de decisão.** |
-| A2 | **Posicionamento das coordenadas sintéticas** sobre o mapa-base | Se a rede fictícia for desenhada sobre uma área real do interior de Sergipe, o mapa-base mostrará ruas reais que não coincidem com a rede, e o local pode ser associado a um município real. | Posicionar a área sintética em região rural sem núcleo urbano real e limitar o zoom do mapa-base ao contexto regional; ou usar mapa-base neutro (sem ruas) no zoom de operação. **Pendente de decisão.** |
-| A3 | **Licença do repositório público** | Sem licença, o código público fica com todos os direitos reservados por padrão; terceiros podem ver, mas não reutilizar. | Decidir antes do primeiro código relevante (F1). Opções: manter sem licença (portfólio, todos os direitos reservados), licença permissiva (MIT/Apache-2.0) ou copyleft (AGPL-3.0). |
-| A4 | **ADRs pendentes de revisão** | ADR-0001, 0002, 0003, 0005, 0007, 0008, 0009, 0010 e 0011 continuam **Propostos**. | Revisar antes da F1; 0001, 0002, 0003, 0005 e 0010 são pré-requisitos da F1. |
-| A5 | **Política de uso do mapa-base** | O provedor concreto (ADR-0011) depende de A2. | Definir junto com A2, na F4. |
+### 4.1 Configuração do GitHub (responsável pelo repositório)
+
+| # | Pendência | Referência |
+|---|-----------|------------|
+| G1 | Criar o ruleset `main-protection` (PR obrigatório, bloqueio de force push, restrição de exclusão, 0 aprovações enquanto houver um único desenvolvedor) | [07 — Proteção da branch main](07-estrutura-repositorio.md#proteção-da-branch-main) |
+| G2 | Exigir a verificação `ci-gate` no ruleset — **somente depois** que o CI existir (F1) | [ADR-0010](adr/0010-monorepo-ferramentas.md) |
+| G3 | Ativar alertas e atualizações de segurança do Dependabot | ADR-0010, ajuste 4 |
+| G4 | Ativar exclusão automática de branches após merge e *private vulnerability reporting* | [07](07-estrutura-repositorio.md#proteção-da-branch-main) |
+| G5 | Ativar privacidade de e-mail na conta do GitHub | [07](07-estrutura-repositorio.md#proteção-da-branch-main) |
+
+### 4.2 ADRs e decisões ainda pendentes
+
+| # | Pendência | Quando |
+|---|-----------|--------|
+| P2 | **ADR-0007 (frontend)** — avaliação necessária se o frontend entrar no escopo da F1 (entrega F1-B do [plano](12-plano-fase-1.md)) | Antes da F1-B |
+| P3 | ADR-0009 (simulador e ground truth) | Antes da F2 |
+| P4 | ADR-0011 (mapas) e mapa-base regional (A5: critérios técnicos, custo, atribuição e termos de uso) | Antes da F4 |
+| P5 | ADR-0008 (IA) — referência a `platform.model_version` já corrigida | Antes da F5 |
+| P6 | Área sintética do Vale das Águas (*bounding box*) verificada sem núcleo urbano real | F2 |
+
+## 5. Checklist de encerramento da Fase 0 e liberação da Fase 1
+
+### 5.1 Encerramento da Fase 0
+
+| # | Item | Situação |
+|---|------|----------|
+| 1 | Documentação de fundação integrada à `main` | ✅ PR #1 |
+| 2 | Decisões Q1–Q7, A1–A4 e P1 registradas | ✅ |
+| 3 | ADRs da fundação avaliados: 0001, 0002, 0003, 0005, 0010 (além de 0004 e 0006) | ✅ |
+| 4 | Ajustes e ressalvas dos ADRs incorporados ao texto, com histórico | ✅ |
+| 5 | Critérios de aceite para todos os requisitos *Must* | ✅ [03](03-requisitos.md#critérios-de-aceite-dos-requisitos-must) |
+| 6 | Referência do ADR-0008 corrigida | ✅ |
+| 7 | Revisão desta documentação integrada à `main` por PR | ⏳ Aguardando autorização de commit, push e PR |
+| 8 | Configurações do GitHub G1, G3, G4 e G5 | ⏳ Responsável pelo repositório |
+
+### 5.2 Liberação da Fase 1
+
+| # | Item | Situação | Bloqueia |
+|---|------|----------|----------|
+| 1 | Itens 7 e 8 do encerramento da Fase 0 | ⏳ | Toda a F1 |
+| 2 | [Plano detalhado da Fase 1](12-plano-fase-1.md) aprovado | ⏳ Aguardando avaliação | Toda a F1 |
+| 3 | ADR-0007 avaliado | ⏳ Aguardando | Apenas a entrega F1-B (frontend) |
+| 4 | Pendências P3–P6 | Não bloqueiam a F1 | Fases F2–F5 |

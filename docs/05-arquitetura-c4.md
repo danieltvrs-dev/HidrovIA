@@ -111,7 +111,7 @@ Regras de dependência (verificadas por `import-linter` no CI):
 
 1. Um módulo só importa de outro módulo via `public.py` dele ou reagindo a seus **eventos**.
 2. `domain/` não importa FastAPI, SQLAlchemy nem outros módulos.
-3. Módulos não leem tabelas de outros módulos diretamente. Exceção controlada: `analytics` pode ler *views* de leitura publicadas pelos outros módulos.
+3. Módulos não leem tabelas de outros módulos diretamente. Exceção controlada: `analytics` e `geospatial` podem ler *views* de leitura publicadas pelo módulo dono no próprio schema (ex.: `infra.v_assets_geo`). A *view* é parte do contrato público do módulo.
 4. Recursos compartilhados (`shared/`): configuração, banco, autenticação, tenancy, eventos, logging — sem regra de negócio.
 
 ## 4. Fluxos principais
@@ -160,8 +160,9 @@ sequenceDiagram
 
 | Ambiente | Composição | Dados |
 |----------|-----------|-------|
-| Local (dev) | Docker Compose: db, minio, mailpit, api, worker, web (Vite dev server) | Simulador perfil `small` |
-| CI | GitHub Actions + containers efêmeros (PostgreSQL com extensões) | Fixtures + simulador `small` |
+| Local (dev) | Docker Compose: db, api, worker, web (Vite dev server); minio entra na F3 e mailpit quando houver e-mail (F7) | Cenário `small`; cenário principal `vale-das-aguas` sob demanda |
+| CI | GitHub Actions + containers efêmeros (PostgreSQL com extensões) | Fixtures + cenário `small` |
+| Testes de carga | Execução local dedicada | Cenário `stress` (até 100 mil hidrômetros) |
 | Demo hospedada | **Avaliada somente após a conclusão do MVP** (decisão Q6); até lá, a demonstração roda localmente | Cenário do Vale das Águas |
 | Produção (futuro) | Containers gerenciados, PostgreSQL gerenciado com TimescaleDB/PostGIS, S3 | Dados reais — fora do escopo atual |
 

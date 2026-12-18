@@ -8,7 +8,8 @@ de cada fase. Nomes em inglês (padrão do código).
 | Tema | Decisão |
 |------|---------|
 | Chaves primárias | `id UUID` (UUIDv7, ordenável no tempo, gerado na aplicação) |
-| Tenancy | Toda tabela de dados de cliente tem `organization_id UUID NOT NULL` + política RLS ([ADR-0005](adr/0005-multitenancy-rls.md)) |
+| Tenancy | Toda tabela de dados de cliente tem `organization_id UUID NOT NULL` + política RLS ([ADR-0005](adr/0005-multitenancy-rls.md)). Unicidade de códigos de negócio é **por organização**: `UNIQUE (organization_id, code)` |
+| Leitura entre módulos | Um módulo não lê tabelas de outro. Exceção controlada: *views* de leitura publicadas no schema do módulo dono (ex.: `infra.v_assets_geo`), usadas por `geospatial` e `analytics` ([C4 §3](05-arquitetura-c4.md#3-estrutura-interna-do-monólito-modular)) |
 | Schemas | Um schema PostgreSQL por módulo: `iam`, `infra`, `ingestion`, `telemetry`, `detection`, `prediction`, `incidents`, `automation`, `analytics`, `platform` |
 | Tempo | `timestamptz` em UTC; colunas `created_at`, `updated_at` em entidades mutáveis |
 | Geometria | PostGIS, SRID 4326 (WGS 84) para armazenamento; cálculos de distância/área com `geography` ou projeção métrica |
@@ -34,7 +35,7 @@ flowchart LR
         sensor_reading; meter_reading; data_quality_issue; sector_flow_hourly
     end
     subgraph detection
-        detection_run; anomaly; suspicion; model_version
+        detection_run; anomaly; suspicion
     end
     subgraph prediction
         forecast; risk_score
@@ -46,7 +47,7 @@ flowchart LR
         alert_rule; notification
     end
     subgraph platform
-        outbox_event; job_queue
+        outbox_event; job_queue; model_version
     end
 ```
 
@@ -388,6 +389,17 @@ Estados:
 - `work_order.status`: `draft` → `scheduled` → `in_progress` → `completed` | `cancelled`.
 - `verification_outcome.outcome`: `leak_confirmed`, `burst_confirmed`, `sensor_fault`, `meter_fault`, `no_issue_found`, `other_cause`.
 
+Propriedade e rastreabilidade:
+
+- **`suspicion` pertence ao módulo `detection`.** A triagem (RF-INC-01) é uma tela e um caso de uso do módulo
+  `incidents`, que altera o estado da suspeita **somente** pela interface pública de `detection`
+  (`dismiss`, `observe`, `mark_promoted`). Os eventos de suspeita são sempre produzidos por `detection`.
+- **`model_version` fica no schema `platform`** (registro de modelos compartilhado por `detection` e `prediction`),
+  sem `organization_id` enquanto os modelos forem globais. Se surgirem modelos por organização, o campo será
+  adicionado com RLS.
+- Cada `anomaly`, `suspicion` e `risk_score` guarda: `model_version_id`, evidências (`evidence`/`factors`),
+  janela e fontes de dados (`detection_run`), atendendo RNF-60 e o risco R15.
+
 ### 3.4 Automação e plataforma
 
 | Entidade | Campos principais | Observações |
@@ -396,6 +408,7 @@ Estados:
 | `automation.notification` | `id, organization_id, user_id, channel, title, body, link, related_entity, read_at, sent_at, status` | Canal `in_app` / `email` |
 | `platform.outbox_event` | `id, organization_id, event_type, aggregate_type, aggregate_id, payload (jsonb), occurred_at, published_at, attempts` | Gravado na mesma transação da mudança de estado |
 | `platform.job_queue` | Gerenciada pela biblioteca de fila escolhida ([ADR-0004](adr/0004-processamento-assincrono.md)) | — |
+| `platform.model_version` | Ver diagrama 3.3 | Registro de modelos; artefatos no object storage |
 
 ## 4. Fora do banco operacional
 
@@ -405,19 +418,18 @@ Estados:
 | Artefatos de modelos | Object storage (`models/<name>/<version>`) | Versionamento |
 | **Ground truth do simulador** | Diretório/bucket do simulador (`simulation/<scenario>/ground_truth.parquet`), **fora** do schema operacional | Evitar vazamento de rótulos para a detecção ([ADR-0009](adr/0009-dados-sinteticos-ground-truth.md)) |
 
-## 5. Estimativa de volume (perfil `full`, 12 meses)
+## 5. Estimativa de volume (12 meses)
 
-> Estimativa para os parâmetros originais (100 mil hidrômetros). Um cenário proporcional ao Vale das Águas
-> (~20 mil hidrômetros) teria cerca de um quinto do volume de hidrômetros — ver questão A1 em
-> [10-riscos-dependencias.md](10-riscos-dependencias.md#4-questões-em-aberto).
+Premissas: sensores a cada 15 min; 10% dos hidrômetros inteligentes (leitura horária); demais com leitura diária.
+Cenários definidos no [PRD §7.2](02-prd-v1.md#72-cenários-de-simulação-decisão-a1-2026-12-18).
 
-| Série | Cálculo | Linhas |
-|-------|---------|--------|
-| Sensores (15 min) | 500 × 96 × 365 | ≈ 17,5 milhões |
-| Hidrômetros inteligentes (horário, 10% do parque) | 10.000 × 24 × 365 | ≈ 87,6 milhões |
-| Hidrômetros convencionais (diário) | 90.000 × 365 | ≈ 32,9 milhões |
-| **Total** | | **≈ 138 milhões** |
+| Série | `vale-das-aguas` (principal) | `stress` |
+|-------|------------------------------|----------|
+| Sensores | 120 × 96 × 365 ≈ 4,2 milhões | 500 × 96 × 365 ≈ 17,5 milhões |
+| Hidrômetros inteligentes | 2.000 × 24 × 365 ≈ 17,5 milhões | 10.000 × 24 × 365 ≈ 87,6 milhões |
+| Hidrômetros convencionais | 18.000 × 365 ≈ 6,6 milhões | 90.000 × 365 ≈ 32,9 milhões |
+| **Total** | **≈ 28 milhões** | **≈ 138 milhões** |
 
-Com compressão do TimescaleDB, a ordem de grandeza esperada é de poucos GB — viável numa máquina de
-demonstração, mas pesada para CI. Por isso o CI usa o perfil `small`. A proporção de hidrômetros
+Com compressão do TimescaleDB, o cenário principal cabe confortavelmente numa máquina de desenvolvimento.
+O cenário `stress` é usado apenas em testes de carga; o CI usa `small`. A proporção de hidrômetros
 inteligentes e as frequências são parâmetros do simulador.
