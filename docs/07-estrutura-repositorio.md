@@ -119,22 +119,67 @@ segredos no CI desde o primeiro *push* e dados sintéticos de grande volume fora
 
 ## Proteção da branch `main`
 
-### Estado verificado em 2026-12-18
+### Estado verificado em 2026-12-18 (após a configuração)
 
-| Item | Estado |
+Configurações G1, G3 e G4 aplicadas e verificadas pela API do GitHub em 2026-12-18; G5 configurada pelo
+responsável na conta do GitHub.
+
+| Item | Pendência | Estado | Evidência |
+|------|-----------|--------|-----------|
+| Ruleset `main-protection` | G1 | ✅ Ativo (`enforcement: active`), ID `29905765`, alvo: branch padrão (`main`) | `GET /repos/danieltvrs-dev/HidrovIA/rules/branches/main` lista as três regras do ruleset; página: https://github.com/danieltvrs-dev/HidrovIA/rules/29905765 |
+| ↳ Pull Request obrigatório | G1 | ✅ Ativo | Regra `pull_request` |
+| ↳ Aprovações obrigatórias | G1 | ✅ 0 (projeto mantido individualmente) | `required_approving_review_count: 0` |
+| ↳ Aprovações antigas descartadas após novo *push* | G1 | ✅ Ativo | `dismiss_stale_reviews_on_push: true` |
+| ↳ Conversas de revisão resolvidas | G1 | ✅ Obrigatório | `required_review_thread_resolution: true` |
+| ↳ Métodos de merge | G1 | ✅ Merge e squash | `allowed_merge_methods: ["merge", "squash"]` |
+| ↳ *Force push* | G1 | ✅ Bloqueado | Regra `non_fast_forward` |
+| ↳ Exclusão da `main` | G1 | ✅ Bloqueada | Regra `deletion` |
+| ↳ Lista de exceções (*bypass*) | G1 | ✅ Vazia | `bypass_actors: []` |
+| Branch protection clássica | — | Não usada (substituída pelo ruleset) | `GET …/branches/main/protection` → 404 |
+| Verificação obrigatória `ci-gate` | G2 | ⏳ **Pendente — depende da E4** | Não configurada de propósito: exigir uma verificação inexistente bloquearia todo merge |
+| Dependabot alerts | G3 | ✅ Ativo | `GET …/vulnerability-alerts` → 204 |
+| Dependabot security updates | G3 | ✅ Ativo e não pausado | `GET …/automated-security-fixes` → `{"enabled": true, "paused": false}` |
+| Arquivo `.github/dependabot.yml` | G3 | Não criado (intencional) | Não há arquivos de dependências na `main` |
+| *Private vulnerability reporting* | G4 | ✅ Ativo | `GET …/private-vulnerability-reporting` → `{"enabled": true}` |
+| Exclusão automática de branches após merge | G4 | ✅ Ativa | `delete_branch_on_merge: true` |
+| *Secret scanning* | G4 | ✅ Ativo (já estava) | `security_and_analysis.secret_scanning: enabled` |
+| *Push protection* | G4 | ✅ Ativo (já estava) | `security_and_analysis.secret_scanning_push_protection: enabled` |
+| *Code scanning* (CodeQL) | G4 | Não configurado (intencional) | `code-scanning/default-setup` → `not-configured`; não há código para analisar |
+| Detecção de padrões genéricos de segredos e verificação de validade | — | Desativados | Podem depender de licença paga; não ativados sem decisão prévia |
+| Privacidade de e-mail (*Keep my email addresses private*) | G5 | ✅ Configurada pelo responsável | Informado pelo responsável; commits usam o endereço *noreply* do GitHub (`225047174+danieltvrs-dev@users.noreply.github.com`). Configuração da conta não verificável pela API com as permissões atuais |
+
+**Efeito prático:** nenhuma alteração entra na `main` sem Pull Request; a `main` não pode ser apagada nem
+reescrita por *force push*. O responsável continua podendo editar ou desativar o ruleset como administrador
+do repositório, mas, com a lista de exceções vazia, também integra alterações somente por PR.
+
+### Pontos de atenção
+
+| # | Ponto | Situação |
+|---|-------|----------|
+| 1 | O GitHub incluiu automaticamente no ruleset o parâmetro `require_extra_approval_for_unattributed_changes: true` | **Mantido inalterado.** O comportamento ainda **não foi testado na prática**. Pelo nome, pode exigir aprovação adicional para commits não associados a uma conta do GitHub; como o responsável não pode aprovar o próprio PR, isso poderia impedir o merge nesse caso. Os commits do projeto usam o endereço *noreply* associado à conta, então nenhum impacto é esperado. Se um merge for bloqueado sem motivo aparente, este é o primeiro item a revisar |
+| 2 | Bloqueio de *push* direto na `main` | Comprovado pela configuração verificada na API; não foi feito teste prático, pois exigiria commit e *push* fora de um PR |
+| 3 | Dependabot habilitado sem arquivos de dependências | Só passa a monitorar dependências quando os arquivos correspondentes existirem |
+
+### Configurações que dependem de entregas futuras
+
+| Configuração | Entrega | Observação |
+|--------------|---------|------------|
+| Exigir `ci-gate` no ruleset (G2), com *branches* atualizadas | E4 | Somente depois que o job existir e os cenários de teste da E4 passarem |
+| `.github/dependabot.yml` — ecossistema Python/uv | E1 | Junto com o `uv.lock` |
+| `.github/dependabot.yml` — GitHub Actions | E4 | Junto com os workflows |
+| `.github/dependabot.yml` — npm/pnpm | E9 | Somente se o frontend for aprovado (ADR-0007) |
+| *Code scanning* (CodeQL) | E3 ou E4 | Reavaliar quando houver código Python no repositório |
+
+### Histórico de verificações
+
+| Data | Estado |
 |------|--------|
-| Branch protection clássica | Não configurada |
-| Rulesets | Nenhum |
-| Secret scanning / push protection | Ativos |
-| Alertas e atualizações do Dependabot | Desativados |
-| Apagar branches após merge | Desativado |
-| Métodos de merge | Merge commit, squash e rebase permitidos |
+| 2026-12-18 (antes da configuração) | Sem branch protection clássica e sem rulesets; *secret scanning* e *push protection* ativos; alertas e atualizações do Dependabot desativados; exclusão de branches após merge desativada; merge commit, squash e rebase permitidos. Era possível enviar diretamente para a `main`, forçar *push* e apagá-la |
+| 2026-12-18 (após a configuração) | G1, G3, G4 e G5 concluídas, conforme a tabela acima; G2 pendente até a E4 |
 
-Nenhuma proteção está ativa: hoje é possível enviar diretamente para a `main`, forçar *push* e apagá-la.
+### Ruleset recomendado (referência)
 
-### Ruleset recomendado
-
-Em **Settings → Rules → Rulesets → New branch ruleset**:
+Configuração recomendada que serviu de base para o ruleset aplicado. Em **Settings → Rules → Rulesets → New branch ruleset**:
 
 | Configuração | Valor recomendado | Motivo |
 |--------------|-------------------|--------|
@@ -163,8 +208,8 @@ Outras configurações do repositório:
 | Private vulnerability reporting | Settings → Code security | Ativado (repositório público) |
 | Keep my email addresses private / Block command line pushes that expose my email | Configurações da conta → Emails | Ativados |
 
-Essas configurações são feitas pelo responsável pelo repositório no GitHub. Depois de aplicadas, o estado
-desta seção deve ser verificado novamente e atualizado.
+Todas as configurações desta tabela foram aplicadas em 2026-12-18 (ver "Estado verificado"). Qualquer mudança
+futura nas regras deve ser verificada pela API e registrada no histórico de verificações.
 
 ## Convenções
 
