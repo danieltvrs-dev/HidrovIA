@@ -1,0 +1,16 @@
+# Atualizações de versão do Dependabot (G3). Os alertas e as atualizações de segurança
+# estão ativos nas configurações do repositório. Novos ecossistemas entram com seus
+# arquivos de dependências: GitHub Actions na E4; npm/pnpm na E9 (se o ADR-0007 for aprovado).
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      dev-tools:
+        patterns:
+          - "*"
