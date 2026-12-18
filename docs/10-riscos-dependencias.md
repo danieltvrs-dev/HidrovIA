@@ -1,7 +1,8 @@
 # 10 — Riscos, Dependências e Decisões
 
 > Última revisão: 2026-12-18 — incorpora as decisões Q1–Q7, A1–A4 e P1, a aceitação dos ADRs 0001, 0002,
-> 0003, 0005 e 0010 e o checklist de liberação da Fase 1.
+> 0003, 0005 e 0010 e o checklist de liberação da Fase 1. Atualização de 2026-12-18: configurações do GitHub
+> G1, G3, G4 e G5 concluídas e verificadas; G2 pendente até a E4.
 
 ## 1. Riscos
 
@@ -83,13 +84,17 @@ flowchart LR
 
 ### 4.1 Configuração do GitHub (responsável pelo repositório)
 
-| # | Pendência | Referência |
-|---|-----------|------------|
-| G1 | Criar o ruleset `main-protection` (PR obrigatório, bloqueio de force push, restrição de exclusão, 0 aprovações enquanto houver um único desenvolvedor) | [07 — Proteção da branch main](07-estrutura-repositorio.md#proteção-da-branch-main) |
-| G2 | Exigir a verificação `ci-gate` no ruleset — **somente depois** que o CI existir (F1) | [ADR-0010](adr/0010-monorepo-ferramentas.md) |
-| G3 | Ativar alertas e atualizações de segurança do Dependabot | ADR-0010, ajuste 4 |
-| G4 | Ativar exclusão automática de branches após merge e *private vulnerability reporting* | [07](07-estrutura-repositorio.md#proteção-da-branch-main) |
-| G5 | Ativar privacidade de e-mail na conta do GitHub | [07](07-estrutura-repositorio.md#proteção-da-branch-main) |
+| # | Pendência | Situação | Evidência e referência |
+|---|-----------|----------|------------------------|
+| G1 | Criar o ruleset `main-protection` (PR obrigatório, bloqueio de force push, restrição de exclusão, 0 aprovações enquanto houver um único desenvolvedor) | ✅ Concluída (2026-12-18) | Ruleset ID `29905765`, ativo, verificado pela API — [07 — Estado verificado](07-estrutura-repositorio.md#estado-verificado-em-2026-12-18-após-a-configuração) |
+| G2 | Exigir a verificação `ci-gate` no ruleset — **somente depois** que o CI existir (F1) | ⏳ Pendente — depende da E4 | [ADR-0010](adr/0010-monorepo-ferramentas.md); [plano da F1, E4](12-plano-fase-1.md#e4--integração-contínua-e-segurança-do-repositório) |
+| G3 | Ativar alertas e atualizações de segurança do Dependabot | ✅ Concluída (2026-12-18) | Alertas ativos; *security updates* ativos e não pausados. `.github/dependabot.yml` será criado na E1 (Python/uv), E4 (GitHub Actions) e E9 (npm/pnpm, se aprovado) |
+| G4 | Ativar exclusão automática de branches após merge e *private vulnerability reporting* | ✅ Concluída (2026-12-18) | Ambos ativos; *secret scanning* e *push protection* já estavam ativos; CodeQL reavaliado na E3 ou E4 |
+| G5 | Ativar privacidade de e-mail na conta do GitHub | ✅ Concluída | Configurada pelo responsável; commits com endereço *noreply* do GitHub |
+
+Ponto de atenção: o parâmetro `require_extra_approval_for_unattributed_changes`, incluído automaticamente
+pelo GitHub no ruleset, permanece inalterado e ainda não foi testado na prática
+([07 — Pontos de atenção](07-estrutura-repositorio.md#pontos-de-atenção)).
 
 ### 4.2 ADRs e decisões ainda pendentes
 
@@ -113,15 +118,17 @@ flowchart LR
 | 4 | Ajustes e ressalvas dos ADRs incorporados ao texto, com histórico | ✅ |
 | 5 | Critérios de aceite para todos os requisitos *Must* | ✅ [03](03-requisitos.md#critérios-de-aceite-dos-requisitos-must) |
 | 6 | Referência do ADR-0008 corrigida | ✅ |
-| 7 | Revisão desta documentação integrada à `main` por PR | ⏳ Aguardando autorização de commit, push e PR |
-| 8 | Configurações do GitHub G1, G3, G4 e G5 | ⏳ Responsável pelo repositório |
+| 7 | Revisão da documentação da Fase 0 integrada à `main` por PR | ✅ PR #2 |
+| 8 | Configurações do GitHub G1, G3, G4 e G5 | ✅ Concluídas e verificadas (2026-12-18) — ver [§4.1](#41-configuração-do-github-responsável-pelo-repositório) |
+| 9 | Exigência do `ci-gate` no ruleset (G2) | ⏳ Pendente até a E4 — **não bloqueia** o encerramento da Fase 0 nem o início da F1; é concluída dentro da F1 |
 
 ### 5.2 Liberação da Fase 1
 
 | # | Item | Situação | Bloqueia |
 |---|------|----------|----------|
-| 1 | Itens 7 e 8 do encerramento da Fase 0 | ⏳ | Toda a F1 |
+| 1 | Itens 7 e 8 do encerramento da Fase 0 | ✅ | — |
 | 2 | [Plano detalhado da Fase 1](12-plano-fase-1.md) aprovado | ✅ Aprovado com ajustes (v1.1, 2026-12-18) | — |
 | 2a | Autorização expressa para iniciar a E1 | ⏳ Aguardando | Toda a F1 |
 | 3 | ADR-0007 avaliado | ⏳ Aguardando | Apenas a entrega F1-B (frontend) |
 | 4 | Pendências P3–P6 | Não bloqueiam a F1 | Fases F2–F5 |
+| 5 | G2 — exigir `ci-gate` no ruleset | ⏳ Concluída durante a E4 | Não bloqueia o início da F1; bloqueia o encerramento da F1 (critério M5 do plano) |
