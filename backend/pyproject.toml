@@ -1,0 +1,57 @@
+[project]
+name = "hidrovia-backend"
+version = "0.0.0"
+description = "Backend da plataforma HidrovIA (API e worker)."
+requires-python = ">=3.13,<3.14"
+# Dependências de aplicação (FastAPI etc.) entram na E3. Na E1 o projeto contém
+# apenas as ferramentas de desenvolvimento, para que o uv.lock exista desde o início.
+dependencies = []
+
+[dependency-groups]
+# Ferramentas fixadas com versão exata; transitivas fixadas no uv.lock.
+# Atualização controlada: ver docs/runbooks/ambiente-local.md.
+dev = [
+    "import-linter==2.18",
+    "mypy==2.5.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[tool.uv]
+# O pacote `hidrovia` é criado na E3; até lá o projeto não é instalável.
+package = false
+required-version = "==0.14.0"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle (erros)
+    "W",   # pycodestyle (avisos)
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+    "S",   # flake8-bandit (segurança)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# `assert` é a forma idiomática de verificação no pytest.
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+# `src` entra na lista na E3, junto com o pacote.
+files = ["tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+
+# import-linter: os contratos de fronteira entre módulos (ADR-0001) são configurados na E3,
+# quando o pacote `hidrovia` e seus módulos passam a existir.

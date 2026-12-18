@@ -26,8 +26,9 @@ ADRs 0001, 0002, 0003, 0004, 0005, 0006 e 0010 aceitos (com ajustes ou ressalvas
 | 09 | [Roadmap técnico](09-roadmap-tecnico.md) | Fases de desenvolvimento e entregáveis |
 | 10 | [Riscos, dependências e decisões](10-riscos-dependencias.md) | Riscos, mitigação, decisões registradas, questões em aberto |
 | 11 | [Glossário](11-glossario.md) | Termos do domínio de saneamento e do produto |
-| 12 | [Plano da Fase 1](12-plano-fase-1.md) | Entregas, dependências e critérios de aceite da F1 (aprovado com ajustes, v1.1) |
+| 12 | [Plano da Fase 1](12-plano-fase-1.md) | Entregas, dependências e critérios de aceite da F1 (aprovado com ajustes; v1.2) |
 | — | [ADRs](adr/README.md) | Registros de decisões arquiteturais |
+| — | [Runbooks](runbooks/ambiente-local.md) | [Reprodução do ambiente local](runbooks/ambiente-local.md) e [versões fixadas](runbooks/versoes.md) |
 
 ## Convenções desta documentação
 

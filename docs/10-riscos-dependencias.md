@@ -127,8 +127,8 @@ pelo GitHub no ruleset, permanece inalterado e ainda não foi testado na prátic
 | # | Item | Situação | Bloqueia |
 |---|------|----------|----------|
 | 1 | Itens 7 e 8 do encerramento da Fase 0 | ✅ | — |
-| 2 | [Plano detalhado da Fase 1](12-plano-fase-1.md) aprovado | ✅ Aprovado com ajustes (v1.1, 2026-12-18) | — |
-| 2a | Autorização expressa para iniciar a E1 | ⏳ Aguardando | Toda a F1 |
+| 2 | [Plano detalhado da Fase 1](12-plano-fase-1.md) aprovado | ✅ Aprovado com ajustes (v1.1, 2026-12-18); critério de reprodução corrigido na v1.2 | — |
+| 2a | Autorização expressa para iniciar a E1 | ✅ Concedida (2026-12-18), somente para a E1 | — |
 | 3 | ADR-0007 avaliado | ⏳ Aguardando | Apenas a entrega F1-B (frontend) |
 | 4 | Pendências P3–P6 | Não bloqueiam a F1 | Fases F2–F5 |
 | 5 | G2 — exigir `ci-gate` no ruleset | ⏳ Concluída durante a E4 | Não bloqueia o início da F1; bloqueia o encerramento da F1 (critério M5 do plano) |

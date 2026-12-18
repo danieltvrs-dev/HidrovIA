@@ -8,11 +8,14 @@ hidrovia/
 ├── README.md                     # Visão rápida, como rodar, links para /docs
 ├── .env.example                  # Variáveis necessárias, sem valores secretos
 ├── .gitignore
-├── .editorconfig
+├── .gitattributes                # Fins de linha LF (E1)
+├── .editorconfig                 # Convenções de edição (E1)
+├── .python-version               # Versão do Python (E1)
 ├── docker-compose.yml            # db, minio, mailpit, api, worker, web
 ├── Makefile                      # Atalhos: make up, make test, make seed-small...
 │
 ├── .github/
+│   ├── dependabot.yml            # Atualizações de dependências (E1; novos ecossistemas na E4 e E9)
 │   └── workflows/
 │       ├── backend.yml           # ruff, mypy, import-linter, pytest (unit + integração)
 │       ├── frontend.yml          # eslint, tsc, vitest, build
@@ -21,10 +24,11 @@ hidrovia/
 ├── docs/                         # Esta documentação
 │   ├── adr/                      # Architecture Decision Records
 │   ├── models/                   # Cartões de modelo (model cards)
-│   └── runbooks/                 # Backup/restore, operação (fases posteriores)
+│   └── runbooks/                 # Ambiente local e versões fixadas (E1); backup/restore e operação depois
 │
 ├── backend/
 │   ├── pyproject.toml            # Gerenciado com uv
+│   ├── uv.lock                   # Versionado (E1)
 │   ├── alembic.ini
 │   ├── migrations/               # Alembic (uma árvore; schemas por módulo)
 │   ├── src/hidrovia/
