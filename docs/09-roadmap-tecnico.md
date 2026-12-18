@@ -25,7 +25,7 @@ flowchart LR
 
 ## F1 — Esqueleto do repositório e plataforma
 
-**Plano detalhado:** [12-plano-fase-1.md](12-plano-fase-1.md) (aprovado com ajustes, v1.1; implementação não autorizada). **Pré-requisitos:** [checklist de liberação](10-riscos-dependencias.md#52-liberação-da-fase-1).
+**Plano detalhado:** [12-plano-fase-1.md](12-plano-fase-1.md) (aprovado com ajustes, v1.2; E1 autorizada em 2026-12-18, demais entregas não autorizadas). **Pré-requisitos:** [checklist de liberação](10-riscos-dependencias.md#52-liberação-da-fase-1).
 
 - ~~Conectar a pasta local ao repositório público `HidrovIA` no GitHub~~ — feito em 2026-12-18; `.gitignore` complementado e README reescrito (PR #1).
 - Monorepo, `.env.example`, `.gitattributes` (fins de linha), `.editorconfig`, Makefile.

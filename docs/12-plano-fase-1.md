@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |-------|-------|
-| Versão | 1.1 |
+| Versão | 1.2 |
 | Data | 2026-12-18 |
-| Status | **Aprovado com ajustes** — ajustes incorporados nesta versão. **Implementação não autorizada:** cada entrega começa somente com autorização expressa do responsável pelo produto |
+| Status | **Aprovado com ajustes** — ajustes incorporados na versão 1.1. Cada entrega começa somente com autorização expressa do responsável pelo produto; **E1 autorizada em 2026-12-18**, demais entregas não autorizadas |
 | Base | ADR-0001, 0002, 0003, 0004, 0005, 0006 e 0010 (aceitos); ADR-0007 pendente (afeta apenas a F1-B) |
 
 **Histórico**
@@ -13,6 +13,7 @@
 |--------|------|-----------|
 | 1.0 | 2026-12-18 | Plano proposto |
 | 1.1 | 2026-12-18 | Aprovado com ajustes: reprodutibilidade (E1), comparação e licença do TimescaleDB (E2), `ci-gate` com filtros por caminho (E4), matriz de testes de RLS (E5), ciclo de vida de tokens e CSRF (E6), semântica de entrega da fila (E7), encerramento em dois níveis (E10) |
+| 1.2 | 2026-12-18 | Correção do critério de reprodução (E1 e A7): `uv sync --frozen` substituído por `uv sync --locked` e `uv lock --check`. Na E1 verificou-se que `--frozen` instala pelo lock **sem verificar** se ele está atualizado e, portanto, não falha com lock desatualizado; `--locked` e `uv lock --check` falham, como o critério exige. Aprovado pelo responsável pelo produto na revisão da E1 |
 
 > Nenhuma entrega começa sem autorização expressa e sem os itens do
 > [checklist de liberação](10-riscos-dependencias.md#52-liberação-da-fase-1).
@@ -90,11 +91,12 @@ A seta pontilhada indica que a E9 só entra no encerramento se o ADR-0007 for ap
     | Ações do GitHub (E4) | Fixadas por SHA de commit, não por tag |
 
   - **Guia de reprodução do ambiente** em `docs/runbooks/ambiente-local.md`: pré-requisitos com versões,
-    instalação do `uv`, `uv sync --frozen`, verificação das versões instaladas, e como atualizar uma dependência
+    instalação do `uv`, `uv sync --locked`, `uv lock --check`, verificação das versões instaladas, e como atualizar uma dependência
     de forma controlada (atualizar lock, rodar testes, PR próprio).
 - **Critérios de aceite:**
   - [ ] `git ls-files --eol` mostra LF em todos os arquivos de texto versionados.
-  - [ ] `uv.lock` versionado; `uv sync --frozen` funciona em máquina limpa e falha se o lock estiver desatualizado.
+  - [ ] `uv.lock` versionado; `uv sync --locked` funciona em máquina limpa; `uv sync --locked` e `uv lock --check`
+    falham se o lock estiver desatualizado. *(Critério corrigido na v1.2; antes: `uv sync --frozen`.)*
   - [ ] Versões registradas em `docs/runbooks/versoes.md`, com a justificativa de compatibilidade de cada uma.
   - [ ] Seguindo apenas o guia, outra pessoa (ou uma máquina limpa) reproduz o ambiente de ferramentas.
   - [ ] `.env.example` não contém segredos.
@@ -372,7 +374,7 @@ Testes de integração rodam contra PostgreSQL real; não se usa SQLite nem *moc
 | A4 | CA-ADM-1, 2, 4 e 5 e os testes de tokens, CSRF, rotação de chaves e logs (E6) | F1-A e F1 completa |
 | A5 | Testes de fila e outbox (E7): transação, recuperação, concorrência, *backoff*, fila de mensagens mortas, idempotência | F1-A e F1 completa |
 | A6 | gitleaks sem achados, inclusive no histórico completo; pip-audit sem vulnerabilidades altas não tratadas | F1-A e F1 completa |
-| A7 | `uv sync --frozen` e build com locks válidos | F1-A e F1 completa |
+| A7 | `uv lock --check`, `uv sync --locked` e build com locks válidos | F1-A e F1 completa |
 | A8 | Testes, tipos, lint e build do frontend; `pnpm audit` | Somente F1 completa |
 
 ### 5.2 Verificados manualmente (com evidência registrada no relatório de encerramento)
