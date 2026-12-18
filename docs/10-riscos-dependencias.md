@@ -121,6 +121,7 @@ flowchart LR
 | # | Item | Situação | Bloqueia |
 |---|------|----------|----------|
 | 1 | Itens 7 e 8 do encerramento da Fase 0 | ⏳ | Toda a F1 |
-| 2 | [Plano detalhado da Fase 1](12-plano-fase-1.md) aprovado | ⏳ Aguardando avaliação | Toda a F1 |
+| 2 | [Plano detalhado da Fase 1](12-plano-fase-1.md) aprovado | ✅ Aprovado com ajustes (v1.1, 2026-12-18) | — |
+| 2a | Autorização expressa para iniciar a E1 | ⏳ Aguardando | Toda a F1 |
 | 3 | ADR-0007 avaliado | ⏳ Aguardando | Apenas a entrega F1-B (frontend) |
 | 4 | Pendências P3–P6 | Não bloqueiam a F1 | Fases F2–F5 |
