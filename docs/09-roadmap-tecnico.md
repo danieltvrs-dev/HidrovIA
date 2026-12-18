@@ -20,16 +20,17 @@ flowchart LR
 ## F0 — Fundação *(esta entrega)*
 
 - Documentação de produto, requisitos, arquitetura, dados, contratos, ADRs, roadmap.
-- **Situação (2026-12-18):** decisões Q1–Q7 registradas; ADR-0004 e ADR-0006 aceitos com ressalvas; demais ADRs e questões A1–A5 pendentes.
+- **Situação (2026-12-18):** decisões Q1–Q7, A1–A4 e P1 registradas; ADRs da fundação aceitos; encerramento depende dos itens pendentes do [checklist](10-riscos-dependencias.md#51-encerramento-da-fase-0).
 - **Saída:** decisões revisadas; ADRs passam de *Proposto* para *Aceito* ou são ajustados.
 
 ## F1 — Esqueleto do repositório e plataforma
 
-**Pré-requisitos:** revisão dos ADRs 0001, 0002, 0003, 0005 e 0010; decisão sobre a licença (A3).
+**Plano detalhado:** [12-plano-fase-1.md](12-plano-fase-1.md) (aprovado com ajustes, v1.1; implementação não autorizada). **Pré-requisitos:** [checklist de liberação](10-riscos-dependencias.md#52-liberação-da-fase-1).
 
-- Conectar a pasta local ao repositório público `HidrovIA` no GitHub, preservando README e `.gitignore` existentes.
-- Monorepo, `README` do projeto, `.env.example`, complemento do `.gitignore` (Node, Docker, dados gerados), Makefile.
-- Docker Compose: PostgreSQL (PostGIS + TimescaleDB), MinIO, Mailpit, API, worker, web.
+- ~~Conectar a pasta local ao repositório público `HidrovIA` no GitHub~~ — feito em 2026-12-18; `.gitignore` complementado e README reescrito (PR #1).
+- Monorepo, `.env.example`, `.gitattributes` (fins de linha), `.editorconfig`, Makefile.
+- Docker Compose: PostgreSQL (PostGIS + TimescaleDB), API, worker, web. MinIO entra na F3 e Mailpit na F7, quando forem necessários.
+- Comando administrativo de desenvolvimento para criar a organização demo (`is_simulated = true`), o administrador e a chave de API do simulador.
 - Backend: FastAPI com `shared/` (config, banco, logging, erros, health checks), Alembic, estrutura de módulos e `import-linter`.
 - Prova de conceito da fila em PostgreSQL + outbox (ADR-0004).
 - **M10 base:** organizações, usuários, login JWT/refresh, RBAC por permissões, RLS, auditoria, chaves de API.
@@ -42,7 +43,8 @@ flowchart LR
 - M1: entidades georreferenciadas, CRUD, importação GeoJSON com relatório de erros.
 - Simulador: geração da rede sintética do **Vale das Águas** (setores, bairros, reservatórios, trechos, hidrômetros, sensores), cenários conforme a decisão A1, semente.
 - Simulador envia cadastro pela API de importação.
-- **Pronto quando:** cenário `small` carregado via API; consultas espaciais básicas testadas.
+- Definição e verificação da área sintética do Vale das Águas (sem núcleo urbano real, decisão A2).
+- **Pronto quando:** cenários `small` e `vale-das-aguas` carregados via API; consultas espaciais básicas testadas.
 
 ## F3 — Ingestão e processamento de dados
 
@@ -53,10 +55,10 @@ flowchart LR
 
 ## F4 — Frontend operacional e mapa
 
-- M6: endpoint de *vector tiles*, camadas, mapa base, setores coloridos por indicador.
+- M6: endpoint de *vector tiles*, camadas, setores coloridos por indicador; escolha do mapa-base regional pelos critérios de A5 e fundo neutro no zoom operacional (A2).
 - Telas: mapa, detalhe de setor e ativo com gráficos de séries, painel de qualidade de dados, cadastro.
 - Design system: tokens, cores de severidade acessíveis, componentes base, selo "Dados simulados".
-- **Pronto quando:** 100 mil hidrômetros navegáveis no mapa (cenário `full` ou intermediário).
+- **Pronto quando:** cenário `vale-das-aguas` navegável no mapa e RNF-13 atendido no cenário `stress` (100 mil hidrômetros).
 
 ## F5 — Detecção (AI Detection Engine v1)
 

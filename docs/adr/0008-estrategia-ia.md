@@ -2,6 +2,7 @@
 
 - **Status:** Proposto
 - **Data:** 2026-12-18
+- **Histórico:** 2026-12-18 proposto → 2026-12-18 correção de referência: registro de modelos em `platform.model_version`, conforme o [modelo de dados](../06-modelo-de-dados.md#33-detecção-predição-e-incidentes) (sem mudança de mérito; status inalterado)
 
 ## Contexto
 
@@ -24,7 +25,7 @@ do simulador e, com o tempo, os resultados de verificação em campo. Falsos pos
 1. **Detecção de domínio primeiro:** vazão mínima noturna, balanço de massa por setor, detecção de mudança abrupta, regras de qualidade de sensor. Estatística robusta (mediana/MAD) em vez de média/desvio-padrão.
 2. **Não supervisionado** (Isolation Forest sobre atributos por setor) quando a camada 1 tiver métricas registradas.
 3. **Supervisionado** (XGBoost) para classificação de ocorrências, risco de falha e previsão de consumo, usando rótulos de verificação em campo; ground truth do simulador apenas para avaliação e para *bootstrap* documentado.
-4. **Avaliação:** divisão temporal (treino < validação < teste), backtesting com janela deslizante; métricas por versão gravadas em `detection.model_version.metrics` e no cartão de modelo; sempre comparar com baseline ingênuo.
+4. **Avaliação:** divisão temporal (treino < validação < teste), backtesting com janela deslizante; métricas por versão gravadas em `platform.model_version.metrics` e no cartão de modelo; sempre comparar com baseline ingênuo.
 5. **Rastreabilidade:** toda saída registra modelo, versão e confiança. Registro de modelos em tabela + artefatos no object storage; **MLflow** é adotado quando houver re-treinos recorrentes (novo ADR).
 6. **Humano no ciclo:** modelos geram **suspeitas**; somente uma pessoa transforma em incidente e somente verificação de campo confirma um vazamento.
 7. **IA generativa:** fora do escopo enquanto não houver caso de uso operacional mensurável.
