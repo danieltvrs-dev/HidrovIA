@@ -25,7 +25,7 @@ principais que dependem dela e, no caso do banco, pela imagem com as extensões 
 | Item | Versão | Justificativa |
 |------|--------|---------------|
 | Python | **3.13** (série; qualquer *patch* 3.13.x) | Série estável desde outubro de 2024, com correções de segurança até outubro de 2029. A compatibilidade com as dependências de aplicação (FastAPI, SQLAlchemy, driver PostgreSQL, Argon2, biblioteca de fila) é **reconfirmada na E3**, quando elas entram no lock. A série é fixada, e não o *patch*, para receber correções de segurança sem alterar o repositório |
-| uv | **0.14.x** (`>=0.14.0,<0.15.0`) | Versão usada para gerar o `uv.lock`. A faixa evita que uma versão com formato de lock diferente regrave o arquivo |
+| uv | **0.14.0** (exata: `required-version = "==0.14.0"`) | Versão usada para gerar e validar o `uv.lock`. Fixada com versão exata: outra versão do uv recusa o projeto, o que evita regravar o lock com outro formato ou outra resolução. Atualizar o uv é uma mudança controlada (PR próprio, lock regenerado e verificações) |
 
 ### Ferramentas de desenvolvimento do backend
 
@@ -47,3 +47,4 @@ atualização passa por um PR próprio. As dependências transitivas ficam fixad
 | Data | Entrega | Mudança |
 |------|---------|---------|
 | 2026-12-18 | E1 | Python 3.13, uv 0.14, Ruff 0.17.8, mypy 2.5.0, pytest 9.2.0, import-linter 2.18 |
+| 2026-12-18 | E1 (revisão) | uv fixado com versão exata `==0.14.0` (antes: faixa `>=0.14.0,<0.15.0`) |

@@ -20,7 +20,7 @@ dev = [
 [tool.uv]
 # O pacote `hidrovia` é criado na E3; até lá o projeto não é instalável.
 package = false
-required-version = ">=0.14.0,<0.15.0"
+required-version = "==0.14.0"
 
 [tool.ruff]
 target-version = "py313"
