@@ -1,0 +1,14 @@
+# Fins de linha normalizados para LF no repositório e na cópia de trabalho (ADR-0010, regra 2).
+* text=auto eol=lf
+
+# Arquivos binários: sem conversão de fim de linha nem diff textual.
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.ico     binary
+*.webp    binary
+*.pdf     binary
+*.zip     binary
+*.gz      binary
+*.parquet binary
